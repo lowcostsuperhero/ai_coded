@@ -1,5 +1,5 @@
 #!/usr/bin/python
-# name: $Id: flightmap.py 5.main-5 17:33:29 29-Nov-2026 claude-opus-5-5 $
+# name: $Id: flightmap.py 6.main-6 18:16:22 29-Nov-2026 claude-opus-5-5 $
 # use: flightmap: the flights flightwall knows about, drawn on a map in a
 #      window; pan by dragging (or two-finger swipe, or the arrow keys),
 #      zoom with the wheel (or pinch, or + and -). Run on its own it
@@ -77,7 +77,7 @@ LEG       = 60.0
                                # trail dots: one every DOT seconds back
                                # to TRAIL seconds ago
 DOT       = 5.0
-TRAIL     = 120.0
+TRAIL     = 60.0
 JUMP      = 30.0
 TURN      = 2.0
                                # the flight card: the wall's colours made
