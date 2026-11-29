@@ -257,9 +257,11 @@ notches), which works with most precision touchpads.
 
 Planes are drawn turned to their heading: green at the gate, amber in
 the air, red arriving or landed. Each plane's flight number is written
-behind it, off to its right side. The tag gives its flight level with
-an up or down arrow when it is climbing or descending; the tag's text
-is black. A tag sits behind its plane, joined to it by a short line,
+behind it, off to its right side, clear of the dots trailing it: one
+for every 10 seconds of the last 4 minutes, so the further apart they
+are, the faster it is going. The tag gives its flight level with an up
+or down arrow when it is climbing or descending; the tag's text is
+black. A tag sits behind its plane, joined to it by a short line,
 placed where it covers nothing if it can: not another plane, an
 airport, another tag or a route line (in that order of importance; the
 line may stretch to half again the tag's height to find room). The map
