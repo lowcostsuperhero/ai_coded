@@ -1,5 +1,5 @@
 #!/usr/bin/python
-# name: $Id: flightmap.py 3.main-3 16:44:28 29-Nov-2026 claude-opus-5-5 $
+# name: $Id: flightmap.py 4.main-4 16:48:53 29-Nov-2026 claude-opus-5-5 $
 # use: flightmap: the flights flightwall knows about, drawn on a map in a
 #      window; pan by dragging (or two-finger swipe, or the arrow keys),
 #      zoom with the wheel (or pinch, or + and -). Run on its own it
@@ -74,6 +74,10 @@ ROUTE_W   = (4, 2)
                                # of direction takes TURN seconds
 STALE     = 90.0
 LEG       = 60.0
+                               # trail dots: one every DOT seconds back
+                               # to TRAIL seconds ago
+DOT       = 10.0
+TRAIL     = 240.0
 JUMP      = 30.0
 TURN      = 2.0
                                # the flight card: the wall's colours made
@@ -1983,6 +1987,36 @@ class MapWindow:
 
    ########################################################################
 
+   def trail(self, f, path, here, now):
+      """
+         use:  the dots behind a plane: where it was every DOT seconds
+               over the last TRAIL seconds, along the path flown (the
+               flown line's corners, and before them the positions
+               saved), so their spacing shows its speed
+         post: [(lat, lon)], newest first
+      """
+      since = path[0][0] if (path) else now
+      line  = ([(p[0], p[1], p[2]) for p in self.tracks.points(f)
+                if (p[0] < since)] +
+               [(p[0], p[1], p[2]) for p in path] + [(now,) + here])
+      line.sort(key = lambda p: p[0])
+      out = []
+      j   = len(line) - 1
+      for k in range(1, int(TRAIL / DOT) + 1):
+         t = now - k * DOT
+         if (t < line[0][0]):
+            break
+         while ((j > 0) and (line[j - 1][0] > t)):
+            j -= 1
+         if (j == 0):
+            break
+         (t0, la0, lo0), (t1, la1, lo1) = line[j - 1], line[j]
+         u = 0.0 if (t1 <= t0) else (t - t0) / (t1 - t0)
+         out.append((la0 + (la1 - la0) * u, lo0 + turn(lo1, lo0) * u))
+      return(out)
+
+   ########################################################################
+
    def plane_label(self, x, y, heading, text, color, font):
       """
          use:  a plane's flight number, behind it and off to its right
@@ -2315,14 +2349,12 @@ class MapWindow:
          if (routed):
             self.draw_route(f, color, (lat, lon), path,
                             self.ahead(m, now) if (m) else None)
-                               # the last few minutes, fading out: the
-                               # flown line's corners; not with the
-                               # route shown, whose line is rounded off
-                               # and says the same
-         pts = [p for p in (path or self.tracks.points(f))
-                if ((now - p[0] < 240) and (not routed))]
-         for i, p in enumerate(reversed(pts)):
-            tx, ty = self.to_screen(p[2], p[1])
+                               # the last few minutes, fading out; not
+                               # with the route shown, whose line says
+                               # the same
+         pts = [] if (routed) else self.trail(f, path, (lat, lon), now)
+         for i, p in enumerate(pts):
+            tx, ty = self.to_screen(p[1], p[0])
             r      = max(1.0, 2.6 - i * 0.25)
             col    = hex_color(shade(color, 1.0 + min(0.85, i * 0.12)))
             c.create_oval(tx - r, ty - r, tx + r, ty + r, fill = col,
