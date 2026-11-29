@@ -1,5 +1,5 @@
 #!/usr/bin/python
-# name: $Id: flightmap.py 1.main-1 15:31:11 29-Nov-2026 claude-opus-5-5 $
+# name: $Id: flightmap.py 2.main-2 16:39:09 29-Nov-2026 claude-opus-5-5 $
 # use: flightmap: the flights flightwall knows about, drawn on a map in a
 #      window; pan by dragging (or two-finger swipe, or the arrow keys),
 #      zoom with the wheel (or pinch, or + and -). Run on its own it
@@ -2139,28 +2139,26 @@ class MapWindow:
 
    def tag_text(self, f):
       """
-         post: the tag's lines: flight number; flight level, an arrow
-               when climbing or descending, and speed; origin and
-               destination by IATA code (PIT>LAX) and the aircraft's
-               ICAO type (B738), as much of it as is known
+         post: (lines, kind): the tag's lines, flight number; flight
+               level, an arrow when climbing or descending, and speed;
+               origin and destination by IATA code (PIT>LAX), left out
+               when neither is known; and the aircraft's ICAO type
+               (B738) for the top right corner, "" when not known
       """
-      v    = f.state.velocity
-      org  = self.display.code(f.origin)
-      dst  = self.display.code(f.destination)
-      kind = f.aircraft_code or f.state.type_code
+      v   = f.state.velocity
+      org = self.display.code(f.origin)
+      dst = self.display.code(f.destination)
       return([line for line in
               (self.ident(f),
                f"{self.level(f)}{self.climb(f)}  " +
                ("" if (math.isnan(v)) else f"{v * 1.943844:.0f}KT"),
-               "  ".join(p for p in
-                         (f"{org or '?'}>{dst or '?'}" if (org or dst)
-                          else "", kind)
-                         if (p)))
-              if (line)])
+               f"{org or '?'}>{dst or '?'}" if (org or dst) else "")
+              if (line)],
+             f.aircraft_code or f.state.type_code)
 
    ########################################################################
 
-   def tag_size(self, lines):
+   def tag_size(self, lines, kind = ""):
       """
          post: (width, height) of the tag's box in pixels
       """
@@ -2171,7 +2169,10 @@ class MapWindow:
                            tkinter.font.Font(family = "TkDefaultFont",
                                              size = 8))
       bold, plain = self.tag_fonts
-      width = max([bold.measure(lines[0])] +
+                               # the flight number, then the type at the
+                               # far end of the same line
+      width = max([bold.measure(lines[0]) +
+                   ((10 + plain.measure(kind)) if (kind) else 0)] +
                   [plain.measure(l) for l in lines[1:]])
       return(width + 10, 8 + 13 * len(lines))
 
@@ -2246,9 +2247,10 @@ class MapWindow:
 
    ########################################################################
 
-   def draw_tag(self, f, color, rect, stub, lines):
+   def draw_tag(self, f, color, rect, stub, lines, kind = ""):
       """
-         use:  the boxed tag and its stub
+         use:  the boxed tag and its stub; the aircraft type in the top
+               right corner, beside the flight number, not bold
          imp:  the text is black whatever the plane's colour; the box's
                edge and the stub take the colour
       """
@@ -2263,6 +2265,10 @@ class MapWindow:
          c.create_text(x0 + 5, y0 + 10 + 13 * i, text = line, anchor = "w",
                        fill = "black",
                        font = self.tag_fonts[0 if (i == 0) else 1],
+                       tags = "air")
+      if (kind):
+         c.create_text(x1 - 5, y0 + 10, text = kind, anchor = "e",
+                       fill = "black", font = self.tag_fonts[1],
                        tags = "air")
 
    ########################################################################
@@ -2339,14 +2345,14 @@ class MapWindow:
       for x, y, f, key, color, hdg in tagged:
          if (not ((0 <= x <= w) and (0 <= y <= h))):
             continue
-         lines = self.tag_text(f)
+         lines, kind = self.tag_text(f)
          avoid["planes"] = [p for p in shown if (p != (x, y))]
          rect, stub, spot = self.place_tag(x, y, hdg,
-                                           self.tag_size(lines), avoid,
+                                           self.tag_size(lines, kind), avoid,
                                            self.spots.get(key))
          self.spots[key]  = spot
          avoid["boxes"].append(rect)
-         self.draw_tag(f, color, rect, stub, lines)
+         self.draw_tag(f, color, rect, stub, lines, kind)
       self.screen = screen
       c.tag_raise("tip")
                                # frames no closer than four times what
@@ -2407,8 +2413,8 @@ class MapWindow:
       grid.pack(fill = "x", padx = 8, pady = (6, 0))
       for row, pairs in enumerate(((("Altitude", "alt"),
                                     ("Speed",    "spd")),
-                                   (("Track",    "trk"),
-                                    ("Climb",    "vr")))):
+                                   (("Climb",    "vr"),
+                                    ("Track",    "trk")))):
          for col, (title, name) in enumerate(pairs):
             tk.Label(grid, text = title, background = "white",
                      foreground = CARD_DIM,

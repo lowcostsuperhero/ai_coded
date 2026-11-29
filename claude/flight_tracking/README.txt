@@ -90,7 +90,7 @@ needs a terminal of 128 columns by 37 rows.
            route and % flown (KEWR>KDEN  48%)
            aircraft (Boeing 737-900 when it fits)
    altitude                          speed
-   track (heading)        climb/descent rate
+   climb/descent rate      track (heading)
    what the plane is doing
    takeoff time ---green progress bar--- landing time
                    time flown | time to go
@@ -236,9 +236,10 @@ the command line start with their tags and routes kept shown.
 Mouse and keys:
 - pan: drag, two-finger swipe on a touchpad, or the arrow keys
 - zoom: mouse wheel, pinch on a touchpad, or + and -; Home goes back
-- point at a plane: its tag (flight number; flight level and speed;
-  origin, destination and aircraft type, e.g. LAX>OAK B738, as far
-  as known) and its route: a thick line
+- point at a plane: its tag (flight number, with the aircraft type
+  such as B738 in the top right corner; flight level and speed;
+  origin>destination such as LAX>OAK, as far as known) and its
+  route: a thick line
   where it has flown, a thin one where it is going
 - point at an airport's red target: its IATA code and full name
   (the map, tags and card name airports by IATA code, PIT,

@@ -1,5 +1,5 @@
 #!/usr/bin/python
-# name: $Id: flightdata.py 1.main-1 15:31:11 29-Nov-2026 claude-opus-5-5 $
+# name: $Id: flightdata.py 2.main-2 16:39:09 29-Nov-2026 claude-opus-5-5 $
 # use: code shared by flightwall.py (the LED panel) and flightmap.py (the
 #      map): settings, flight data fetchers and reference data, airline
 #      logos and craft silhouettes, the LED matrix and the panel layouts,
@@ -2574,7 +2574,7 @@ class NeoMatrixDisplay:
       lines = [self.flight_label(f),
                (route + pct) if (route) else "Route unknown",
                self.aircraft_text(f, 30),
-               (f"{r['alt']}  {r['spd']}  {r['trk']}  {r['vr']}")
+               (f"{r['alt']}  {r['vr']}  {r['spd']}  {r['trk']}")
                   .replace("↑", "+").replace("↓", "-")
                   .replace("°", "").strip()]
       off   = self.clock(f.off_time)
@@ -2649,7 +2649,7 @@ class NeoMatrixDisplay:
                   logo 26x26 | flight number (light blue) / route  % /
                                aircraft
                   altitude                          speed
-                  track                    climb/descent
+                  climb/descent                    track
                   what the plane is doing (blue at the gate,
                      green in the air, red when arriving)
                   takeoff time ---- green progress bar ---- landing time
@@ -2698,8 +2698,11 @@ class NeoMatrixDisplay:
                                # data block
       m.draw_text(3, 30, self.pair([(r["alt"], r["spd"])], full),
                   self.color)
-      m.draw_text(3, 39, self.pair([(r["trk"], r["vr"]),
-                                    (r["trk"], vr_short)], full),
+                               # vertical on the left (altitude, then
+                               # climb), horizontal on the right (speed,
+                               # then track), as is usual
+      m.draw_text(3, 39, self.pair([(r["vr"], r["trk"]),
+                                    (vr_short, r["trk"])], full),
                   self.color)
       m.draw_text(3, 48, truncate_to_columns(text, full),
                                # light blue (as the flight number) while
