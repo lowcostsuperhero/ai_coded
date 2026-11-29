@@ -1,5 +1,5 @@
 #!/usr/bin/python
-# name: $Id: flightmap.py 4.main-4 16:48:53 29-Nov-2026 claude-opus-5-5 $
+# name: $Id: flightmap.py 5.main-5 17:33:29 29-Nov-2026 claude-opus-5-5 $
 # use: flightmap: the flights flightwall knows about, drawn on a map in a
 #      window; pan by dragging (or two-finger swipe, or the arrow keys),
 #      zoom with the wheel (or pinch, or + and -). Run on its own it
@@ -76,8 +76,8 @@ STALE     = 90.0
 LEG       = 60.0
                                # trail dots: one every DOT seconds back
                                # to TRAIL seconds ago
-DOT       = 10.0
-TRAIL     = 240.0
+DOT       = 5.0
+TRAIL     = 120.0
 JUMP      = 30.0
 TURN      = 2.0
                                # the flight card: the wall's colours made
@@ -936,6 +936,9 @@ class MapWindow:
       self.motion   = {}
                                # where each tag went last time
       self.spots    = {}
+                               # where each plane's trail dots were put:
+                               # {plane: {time / DOT: (lat, lon)}}
+      self.dots     = {}
       self.frame    = 0.1
       self.drawn    = 0.0
       threading.Thread(target = self._load_places, daemon = True).start()
@@ -1989,22 +1992,25 @@ class MapWindow:
 
    def trail(self, f, path, here, now):
       """
-         use:  the dots behind a plane: where it was every DOT seconds
-               over the last TRAIL seconds, along the path flown (the
-               flown line's corners, and before them the positions
-               saved), so their spacing shows its speed
-         post: [(lat, lon)], newest first
+         use:  the dots behind a plane: where it was at each whole
+               multiple of DOT seconds (clock time) over the last TRAIL
+               seconds, along the path flown (the flown line's corners,
+               and before them the positions saved); so a dot stays where
+               it was put while it shrinks, the oldest goes as a new one
+               comes, and their spacing shows the plane's speed
+         post: [(lat, lon, age in seconds)], newest first
       """
       since = path[0][0] if (path) else now
       line  = ([(p[0], p[1], p[2]) for p in self.tracks.points(f)
                 if (p[0] < since)] +
                [(p[0], p[1], p[2]) for p in path] + [(now,) + here])
       line.sort(key = lambda p: p[0])
-      out = []
-      j   = len(line) - 1
-      for k in range(1, int(TRAIL / DOT) + 1):
-         t = now - k * DOT
-         if (t < line[0][0]):
+      out  = []
+      j    = len(line) - 1
+      last = math.floor(now / DOT) * DOT
+      for k in range(0, int(TRAIL / DOT) + 1):
+         t = last - k * DOT
+         if ((now - t > TRAIL) or (t < line[0][0])):
             break
          while ((j > 0) and (line[j - 1][0] > t)):
             j -= 1
@@ -2012,7 +2018,8 @@ class MapWindow:
             break
          (t0, la0, lo0), (t1, la1, lo1) = line[j - 1], line[j]
          u = 0.0 if (t1 <= t0) else (t - t0) / (t1 - t0)
-         out.append((la0 + (la1 - la0) * u, lo0 + turn(lo1, lo0) * u))
+         out.append((la0 + (la1 - la0) * u, lo0 + turn(lo1, lo0) * u,
+                     now - t))
       return(out)
 
    ########################################################################
@@ -2353,10 +2360,22 @@ class MapWindow:
                                # with the route shown, whose line says
                                # the same
          pts = [] if (routed) else self.trail(f, path, (lat, lon), now)
-         for i, p in enumerate(pts):
-            tx, ty = self.to_screen(p[1], p[0])
-            r      = max(1.0, 2.6 - i * 0.25)
-            col    = hex_color(shade(color, 1.0 + min(0.85, i * 0.12)))
+                               # each dot stays where it was first put,
+                               # whatever later corrections do to the
+                               # path; dots too old are forgotten
+         kept = self.dots.setdefault(key, {})
+         pts  = [kept.setdefault(round((now - age) / DOT),
+                                 (plat, plon)) + (age,)
+                 for plat, plon, age in pts]
+         for n in [n for n in kept if (now - n * DOT > TRAIL + DOT)]:
+            del kept[n]
+         for plat, plon, age in pts:
+            tx, ty = self.to_screen(plon, plat)
+                               # shrinking and fading as it ages, gone
+                               # at TRAIL seconds
+            k      = min(1.0, age / TRAIL)
+            r      = 2.6 - 1.8 * k
+            col    = hex_color(shade(color, 1.0 + 0.85 * k))
             c.create_oval(tx - r, ty - r, tx + r, ty + r, fill = col,
                           outline = "", tags = "air")
          screen[key] = (x, y, f)
@@ -2394,6 +2413,9 @@ class MapWindow:
          avoid["boxes"].append(rect)
          self.draw_tag(f, color, rect, stub, lines, kind)
       self.screen = screen
+                               # trail dots of planes gone from the map
+      for gone in [k for k in self.dots if (k not in screen)]:
+         del self.dots[gone]
       c.tag_raise("tip")
                                # frames no closer than four times what
                                # one takes, 10 a second at most

@@ -258,18 +258,20 @@ notches), which works with most precision touchpads.
 Planes are drawn turned to their heading: green at the gate, amber in
 the air, red arriving or landed. Each plane's flight number is written
 behind it, off to its right side, clear of the dots trailing it: one
-for every 10 seconds of the last 4 minutes, so the further apart they
-are, the faster it is going. The tag gives its flight level with an up
-or down arrow when it is climbing or descending; the tag's text is
-black. A tag sits behind its plane, joined to it by a short line,
-placed where it covers nothing if it can: not another plane, an
-airport, another tag or a route line (in that order of importance; the
-line may stretch to half again the tag's height to find room). The map
-is light, with land, water, rivers, borders, county lines, towns and
-airports; the further in you zoom, the more detail. Its projection
-follows the zoom: Equal Earth (equal area) for the world, Lambert
-conformal conic for a country, azimuthal equidistant for a city,
-blended in between, so it is never Mercator.
+for every 5 seconds of the last 2 minutes, so the further apart they
+are, the faster it is going. Each dot stays where it was put and
+shrinks as it ages; as the oldest goes, a new one appears behind the
+plane. The tag gives its flight level with an up or down arrow when it
+is climbing or descending; the tag's text is black. A tag sits behind
+its plane, joined to it by a short line, placed where it covers
+nothing if it can: not another plane, an airport, another tag or a
+route line (in that order of importance; the line may stretch to half
+again the tag's height to find room). The map is light, with land,
+water, rivers, borders, county lines, towns and airports; the further
+in you zoom, the more detail. Its projection follows the zoom: Equal
+Earth (equal area) for the world, Lambert conformal conic for a
+country, azimuthal equidistant for a city, blended in between, so it
+is never Mercator.
 
 Planes keep moving between reports, at an even pace. Each report says
 where the plane will be a minute from now, and the plane flies
