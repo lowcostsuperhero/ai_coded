@@ -1,5 +1,5 @@
 #!/usr/bin/python
-# name: $Id: flightmap.py 2.main-2 16:39:09 29-Nov-2026 claude-opus-5-5 $
+# name: $Id: flightmap.py 3.main-3 16:44:28 29-Nov-2026 claude-opus-5-5 $
 # use: flightmap: the flights flightwall knows about, drawn on a map in a
 #      window; pan by dragging (or two-finger swipe, or the arrow keys),
 #      zoom with the wheel (or pinch, or + and -). Run on its own it
@@ -1985,8 +1985,9 @@ class MapWindow:
 
    def plane_label(self, x, y, heading, text, color, font):
       """
-         use:  a plane's flight number, just behind its tail (the way it
-               came from), clear of the icon whichever way it points
+         use:  a plane's flight number, behind it and off to its right
+               (starboard) side: clear of the icon and of the trail of
+               dots straight behind it, whichever way it points
       """
       if (not hasattr(self, "label_font")):
          import tkinter.font
@@ -1996,13 +1997,20 @@ class MapWindow:
       tw = self.label_font.measure(text)
       th = self.label_font.metrics("linespace")
       a  = math.radians(heading if (not math.isnan(heading)) else 0.0)
-                               # screen direction of the tail
+                               # screen directions of the tail and of
+                               # the plane's right side
       ux, uy = -math.sin(a), math.cos(a)
-                               # the label's centre: past the tail, as
-                               # far again as half the label reaches that
-                               # way
-      d  = self.SIZE + 3 + abs(ux) * tw / 2.0 + abs(uy) * th / 2.0
-      self.text(x + ux * d, y + uy * d, text, color, font, "center")
+      rx, ry = math.cos(a), math.sin(a)
+                               # how far the label reaches either way
+      along = abs(ux) * tw / 2.0 + abs(uy) * th / 2.0
+      side  = abs(rx) * tw / 2.0 + abs(ry) * th / 2.0
+                               # its near edge level with the tail, and
+                               # beside the trail by a little more than
+                               # the tailplane's half-span
+      back  = 0.6 * self.SIZE + along
+      over  = 0.5 * self.SIZE + 2 + side
+      self.text(x + ux * back + rx * over, y + uy * back + ry * over,
+                text, color, font, "center")
 
    ########################################################################
 

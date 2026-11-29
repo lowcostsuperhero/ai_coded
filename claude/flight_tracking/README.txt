@@ -256,18 +256,18 @@ of event; flightmap tells them apart by size (a wheel moves in whole
 notches), which works with most precision touchpads.
 
 Planes are drawn turned to their heading: green at the gate, amber in
-the air, red arriving or landed. Each plane's flight number is
-written just behind its tail. The tag gives its flight level with an
-up or down arrow when it is climbing or descending; the tag's text is
-black. A tag sits behind its plane,
-joined to it by a short line, placed where it covers nothing if it
-can: not another plane, an airport, another tag or a route line (in
-that order of importance; the line may stretch to half again the tag's
-height to find room). The map is light, with land, water, rivers,
-borders, county lines, towns and airports; the further in you zoom,
-the more detail. Its projection follows the zoom: Equal Earth (equal
-area) for the world, Lambert conformal conic for a country, azimuthal
-equidistant for a city, blended in between, so it is never Mercator.
+the air, red arriving or landed. Each plane's flight number is written
+behind it, off to its right side. The tag gives its flight level with
+an up or down arrow when it is climbing or descending; the tag's text
+is black. A tag sits behind its plane, joined to it by a short line,
+placed where it covers nothing if it can: not another plane, an
+airport, another tag or a route line (in that order of importance; the
+line may stretch to half again the tag's height to find room). The map
+is light, with land, water, rivers, borders, county lines, towns and
+airports; the further in you zoom, the more detail. Its projection
+follows the zoom: Equal Earth (equal area) for the world, Lambert
+conformal conic for a country, azimuthal equidistant for a city,
+blended in between, so it is never Mercator.
 
 Planes keep moving between reports, at an even pace. Each report says
 where the plane will be a minute from now, and the plane flies
